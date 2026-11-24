@@ -1,6 +1,7 @@
 bin/
 obj/
 .vs/
+.idea/
 *.user
 *.bin
 /ИКБО-20-25 (1).pdf

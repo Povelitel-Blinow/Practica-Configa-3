@@ -11,6 +11,36 @@ internal static class Assembler
     private const int Or = 7;
     private const uint MaxOffset = 127;
 
+    /// <summary>Упаковывает поля команды, начиная с младшего байта.</summary>
+    public static byte[] Encode(Instruction command)
+    {
+        const int opcodeBits = 3;
+        int size;
+        switch (command.A)
+        {
+            case Load:
+            case Write:
+                size = 5;
+                break;
+            case Read:
+                size = 1;
+                break;
+            case Or:
+                size = 2;
+                break;
+            default:
+                throw new ArgumentException("Неизвестный код операции.");
+        }
+        ulong bits = ((ulong)command.B.GetValueOrDefault() << opcodeBits) | (uint)command.A;
+        byte[] bytes = new byte[size];
+        for (int i = 0; i < size; i++)
+        {
+            bytes[i] = (byte)(bits & 0xFF);
+            bits >>= 8;
+        }
+        return bytes;
+    }
+
     /// <summary>Читает YAML-список команд в порядке записи.</summary>
     public static List<Instruction> Assemble(string path)
     {

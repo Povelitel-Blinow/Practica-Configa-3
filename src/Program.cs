@@ -17,11 +17,19 @@ internal static class Program
         try
         {
             List<Instruction> program = Assembler.Assemble(args[0]);
-            if (test)
+            long size;
+            using (FileStream output = File.Create(args[1]))
             {
                 foreach (Instruction command in program)
-                    Console.WriteLine(command);
+                {
+                    byte[] bytes = Assembler.Encode(command);
+                    output.Write(bytes, 0, bytes.Length);
+                    if (test)
+                        PrintBytes(bytes);
+                }
+                size = output.Length;
             }
+            Console.WriteLine("Size: " + size + " bytes");
             return 0;
         }
         catch (Exception error) when (error is IOException || error is UnauthorizedAccessException ||
@@ -30,5 +38,13 @@ internal static class Program
             Console.Error.WriteLine(error.Message);
             return 1;
         }
+    }
+
+    private static void PrintBytes(byte[] bytes)
+    {
+        string[] values = new string[bytes.Length];
+        for (int i = 0; i < bytes.Length; i++)
+            values[i] = "0x" + bytes[i].ToString("X2");
+        Console.WriteLine(string.Join(", ", values));
     }
 }
