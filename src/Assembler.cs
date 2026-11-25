@@ -5,33 +5,13 @@ using System.IO;
 
 internal static class Assembler
 {
-    private const int Load = 5;
-    private const int Read = 3;
-    private const int Write = 4;
-    private const int Or = 7;
     private const uint MaxOffset = 127;
 
     /// <summary>Упаковывает поля команды, начиная с младшего байта.</summary>
     public static byte[] Encode(Instruction command)
     {
-        const int opcodeBits = 3;
-        int size;
-        switch (command.A)
-        {
-            case Load:
-            case Write:
-                size = 5;
-                break;
-            case Read:
-                size = 1;
-                break;
-            case Or:
-                size = 2;
-                break;
-            default:
-                throw new ArgumentException("Неизвестный код операции.");
-        }
-        ulong bits = ((ulong)command.B.GetValueOrDefault() << opcodeBits) | (uint)command.A;
+        int size = Instruction.GetSize(command.A);
+        ulong bits = ((ulong)command.B.GetValueOrDefault() << Instruction.OpcodeBits) | (uint)command.A;
         byte[] bytes = new byte[size];
         for (int i = 0; i < size; i++)
         {
@@ -82,15 +62,15 @@ internal static class Assembler
         switch (words[0])
         {
             case "LOAD":
-                return ParseOperand(Load, words, uint.MaxValue);
+                return ParseOperand(Instruction.Load, words, uint.MaxValue);
             case "READ":
                 if (words.Length != 1)
                     throw new FormatException("READ не принимает операнд.");
-                return new Instruction(Read, null);
+                return new Instruction(Instruction.Read, null);
             case "WRITE":
-                return ParseOperand(Write, words, uint.MaxValue);
+                return ParseOperand(Instruction.Write, words, uint.MaxValue);
             case "OR":
-                return ParseOperand(Or, words, MaxOffset);
+                return ParseOperand(Instruction.Or, words, MaxOffset);
             default:
                 throw new FormatException("Неизвестная команда " + words[0] + ".");
         }

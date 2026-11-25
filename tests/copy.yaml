@@ -1,0 +1,18 @@
+# Исходный массив в ячейках 0–2
+- LOAD 11
+- WRITE 0
+- LOAD 22
+- WRITE 1
+- LOAD 33
+- WRITE 2
+
+# Копирование в ячейки 4–6
+- LOAD 0
+- READ
+- WRITE 4
+- LOAD 1
+- READ
+- WRITE 5
+- LOAD 2
+- READ
+- WRITE 6
