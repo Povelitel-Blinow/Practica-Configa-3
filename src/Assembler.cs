@@ -78,8 +78,9 @@ internal static class Assembler
 
     private static Instruction ParseOperand(int opcode, string[] words, uint maximum)
     {
+        const int maxCommandLength = 2;
         uint value;
-        if (words.Length != 2)
+        if (words.Length != maxCommandLength)
             throw new FormatException(words[0] + " принимает один операнд.");
         if (!uint.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out value) || value > maximum)
             throw new FormatException("Ожидается целое число от 0 до " + maximum + ".");

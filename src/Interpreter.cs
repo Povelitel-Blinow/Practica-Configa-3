@@ -47,8 +47,14 @@ internal class Interpreter
             case Instruction.Write:
                 _memory[command.B.Value] = Pop();
                 break;
-            default:
-                throw new FormatException("Выполнение OR относится к этапу 4.");
+            case Instruction.Or:
+                uint address = Pop();
+                uint offset = command.B.Value;
+                if (offset > uint.MaxValue - address)
+                    throw new FormatException("Адрес со смещением выходит за пределы памяти.");
+                uint operand = ReadMemory(address + offset);
+                _stack.Push(operand | Pop());
+                break;
         }
     }
 

@@ -27,7 +27,15 @@ try {
     if (($rows -join "`n") -cne ($expectedRows -join "`n")) {
         throw "Unexpected copy program dump: $rows"
     }
+    & $runner (Join-Path $PSScriptRoot 'or.yaml') $result
+    if ($LASTEXITCODE -ne 0) { throw 'Could not assemble or.yaml.' }
+    & $runner --run $result $dump 65 66
+    if ($LASTEXITCODE -ne 0) { throw 'Could not execute OR program.' }
+    $rows = Get-Content -LiteralPath $dump
+    if (($rows -join "`n") -cne (@('address,value', '65,12', '66,14') -join "`n")) {
+        throw "Unexpected OR program dump: $rows"
+    }
 } finally {
     Remove-Item -LiteralPath $result,$dump
 }
-Write-Output 'OK: instruction encoding and array copy match the specification.'
+Write-Output 'OK: instruction encoding, array copy and bitwise OR match the specification.'
